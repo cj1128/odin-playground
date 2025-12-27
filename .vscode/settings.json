@@ -1,0 +1,6 @@
+{
+  "code-runner.customCommand": "./$(basename $dir)",
+  "code-runner.executorMap": {
+    "odin": "cd $dir && odin build .",
+  },
+}
