@@ -1,6 +1,6 @@
 {
-  "code-runner.customCommand": "./$(basename $dir)",
+  "code-runner.customCommand": "cd $dir && odin build .",
   "code-runner.executorMap": {
-    "odin": "cd $dir && odin build .",
+    "odin": "odin run $fullFileName -file -- p6.ppm",
   },
 }
