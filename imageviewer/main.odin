@@ -19,20 +19,38 @@ main :: proc() {
 		os2.exit(1)
 	}
 
-	width := i32(ppm.width)
-	height := i32(ppm.height)
-	rl.InitWindow(width, height, "Image Viewer")
+	pwidth := i32(ppm.width)
+	pheight := i32(ppm.height)
+
+	rl.InitWindow(pwidth, pheight, "Image Viewer")
+	rl.SetTargetFPS(60)
+
+	ratio := rl.GetWindowScaleDPI()
+	width := i32(f32(pwidth) / ratio[0])
+	height := i32(f32(pheight) / ratio[1])
+
+	rl.SetWindowSize(width, height)
+
+	img := rl.GenImageColor(pwidth, pheight, rl.WHITE)
+	for y in 0 ..< pheight {
+		for x in 0 ..< pwidth {
+			color := ppm.pixels[y * pwidth + x]
+			rl.ImageDrawPixel(&img, x, y, color)
+		}
+	}
+	texture := rl.LoadTextureFromImage(img)
 
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.WHITE)
 
-		for y in 0 ..< height {
-			for x in 0 ..< width {
-				// color: rl.Color = {u8(x % 255), u8(y % 255), 0, 0xff}
-				rl.DrawPixel(x, y, ppm.pixels[y * width + x])
-			}
-		}
+		rl.DrawTexturePro(
+			texture,
+			{0, 0, f32(pwidth), f32(pheight)},
+			{0, 0, f32(width), f32(height)},
+			{0, 0},
+			0,
+			rl.WHITE,
+		)
 
 		rl.EndDrawing()
 	}
