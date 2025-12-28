@@ -1,6 +1,8 @@
 # Image Viewer
 
-- `magick test.svg -resize 600 -depth 8 -define ppm:format=raw output.ppm`
+- convert to PPM
+  - `magick test.svg -resize 600 -depth 8 -define ppm:format=raw output.ppm`
+  - `magick test.svg -resize 600 -depth 8 -compress none output.ppm`
 - p3 parsing
 - p6 parsing
 - hi-dpi handling

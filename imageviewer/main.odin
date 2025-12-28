@@ -13,7 +13,7 @@ main :: proc() {
 		os2.exit(1)
 	}
 
-	ppm, err := parse_p6(os2.args[1])
+	ppm, err := parse_ppm(os2.args[1])
 	if err != nil {
 		fmt.eprintf("failed to parse PPM file: %v\n", err)
 		os2.exit(1)
@@ -58,28 +58,40 @@ main :: proc() {
 	rl.CloseWindow()
 }
 
+PPM_Format :: enum {
+	P3,
+	P6,
+}
 PPM :: struct {
 	pixels:   []rl.Color,
+	format:   PPM_Format,
 	width:    int,
 	height:   int,
 	maxValue: int,
 }
-
 PPM_Error :: enum {
-	Invalid_Width_Or_Height,
+	Invalid_Format,
 }
 Parse_Error :: union {
 	os2.Error,
 	PPM_Error,
 }
-parse_p6 :: proc(path: string) -> (result: PPM, err: Parse_Error) {
+parse_ppm :: proc(path: string) -> (result: PPM, err: Parse_Error) {
 	data := os2.read_entire_file(path, context.allocator) or_return
 
 	r := new_reader(data)
 
-	// magic line
+	// first line
 	first_line := reader_read_line(&r)
-	assert(first_line == "P6")
+	switch first_line {
+	case "P6":
+		result.format = .P6
+	case "P3":
+		result.format = .P3
+	case:
+		err = PPM_Error.Invalid_Format
+		return
+	}
 
 	// second line: width & height
 	second_line := reader_read_line(&r)
@@ -96,17 +108,41 @@ parse_p6 :: proc(path: string) -> (result: PPM, err: Parse_Error) {
 	assert(third_line == "255")
 	result.maxValue = 255
 
-	rest := reader_read_rest(&r)
 	pixels := make([]rl.Color, width * height)
-
-	pixel_idx := 0
-	for i := 0; i < len(rest); i += 3 {
-		r := rest[i]
-		g := rest[i + 1]
-		b := rest[i + 2]
-		pixels[pixel_idx] = rl.Color{r, g, b, 0xff}
-		pixel_idx += 1
+	switch result.format {
+	case .P6:
+		{
+			rest := reader_read_rest(&r)
+			pixel_idx := 0
+			for i := 0; i < len(rest); i += 3 {
+				r := rest[i]
+				g := rest[i + 1]
+				b := rest[i + 2]
+				pixels[pixel_idx] = rl.Color{r, g, b, 0xff}
+				pixel_idx += 1
+			}
+		}
+	case .P3:
+		{
+			pixel_idx := 0
+			for {
+				line := reader_read_line(&r)
+				if line == "" {
+					break
+				}
+				parts := strings.fields(line)
+				for i := 0; i < len(parts); i += 3 {
+					r, ok1 := strconv.parse_uint(parts[i])
+					g, ok2 := strconv.parse_uint(parts[i + 1])
+					b, ok3 := strconv.parse_uint(parts[i + 2])
+					assert(ok1 && r <= 255 && ok2 && g <= 255 && ok3 && b <= 255)
+					pixels[pixel_idx] = rl.Color{u8(r), u8(g), u8(b), 0xff}
+					pixel_idx += 1
+				}
+			}
+		}
 	}
+
 	result.pixels = pixels[:]
 
 	return
