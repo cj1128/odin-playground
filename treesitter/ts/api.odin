@@ -25,14 +25,14 @@ TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION :: 13
 /*******************/
 /* Section - Types */
 /*******************/
-TSStateId           :: u16
-TSSymbol            :: u16
-TSFieldId           :: u16
-TSLanguage          :: struct {}
-TSParser            :: struct {}
-TSTree              :: struct {}
-TSQuery             :: struct {}
-TSQueryCursor       :: struct {}
+TSStateId :: u16
+TSSymbol :: u16
+TSFieldId :: u16
+TSLanguage :: struct {}
+TSParser :: struct {}
+TSTree :: struct {}
+TSQuery :: struct {}
+TSQueryCursor :: struct {}
 TSLookaheadIterator :: struct {}
 
 // This function signature reads one code point from the given string,
@@ -44,129 +44,134 @@ TSDecodeFunction :: proc "c" (_string: ^u8, length: u32, code_point: ^i32) -> u3
 DecodeFunction :: TSDecodeFunction
 
 TSInputEncoding :: enum u32 {
-	UTF8    = 0,
-	UTF16LE = 1,
-	UTF16BE = 2,
-	Custom  = 3,
+  UTF8    = 0,
+  UTF16LE = 1,
+  UTF16BE = 2,
+  Custom  = 3,
 }
 
 TSSymbolType :: enum u32 {
-	Regular   = 0,
-	Anonymous = 1,
-	Supertype = 2,
-	Auxiliary = 3,
+  Regular   = 0,
+  Anonymous = 1,
+  Supertype = 2,
+  Auxiliary = 3,
 }
 
 TSPoint :: struct {
-	row:    u32,
-	column: u32,
+  row:    u32,
+  column: u32,
 }
 
 TSRange :: struct {
-	start_point: TSPoint,
-	end_point:   TSPoint,
-	start_byte:  u32,
-	end_byte:    u32,
+  start_point: TSPoint,
+  end_point:   TSPoint,
+  start_byte:  u32,
+  end_byte:    u32,
 }
 
 TSInput :: struct {
-	payload:  rawptr,
-	read:     proc "c" (payload: rawptr, byte_index: u32, position: TSPoint, bytes_read: ^u32) -> cstring,
-	encoding: TSInputEncoding,
-	decode:   TSDecodeFunction,
+  payload:  rawptr,
+  read:     proc "c" (
+    payload: rawptr,
+    byte_index: u32,
+    position: TSPoint,
+    bytes_read: ^u32,
+  ) -> cstring,
+  encoding: TSInputEncoding,
+  decode:   TSDecodeFunction,
 }
 
 TSParseState :: struct {
-	payload:             rawptr,
-	current_byte_offset: u32,
-	has_error:           bool,
+  payload:             rawptr,
+  current_byte_offset: u32,
+  has_error:           bool,
 }
 
 TSParseOptions :: struct {
-	payload:           rawptr,
-	progress_callback: proc "c" (state: ^TSParseState) -> bool,
+  payload:           rawptr,
+  progress_callback: proc "c" (state: ^TSParseState) -> bool,
 }
 
 TSLogType :: enum u32 {
-	Parse = 0,
-	Lex   = 1,
+  Parse = 0,
+  Lex   = 1,
 }
 
 TSLogger :: struct {
-	payload: rawptr,
-	log:     proc "c" (payload: rawptr, log_type: TSLogType, buffer: cstring),
+  payload: rawptr,
+  log:     proc "c" (payload: rawptr, log_type: TSLogType, buffer: cstring),
 }
 
 TSInputEdit :: struct {
-	start_byte:    u32,
-	old_end_byte:  u32,
-	new_end_byte:  u32,
-	start_point:   TSPoint,
-	old_end_point: TSPoint,
-	new_end_point: TSPoint,
+  start_byte:    u32,
+  old_end_byte:  u32,
+  new_end_byte:  u32,
+  start_point:   TSPoint,
+  old_end_point: TSPoint,
+  new_end_point: TSPoint,
 }
 
 TSNode :: struct {
-	_context: [4]u32,
-	id:       rawptr,
-	tree:     ^TSTree,
+  _context: [4]u32,
+  id:       rawptr,
+  tree:     ^TSTree,
 }
 
 TSTreeCursor :: struct {
-	tree:     rawptr,
-	id:       rawptr,
-	_context: [3]u32,
+  tree:     rawptr,
+  id:       rawptr,
+  _context: [3]u32,
 }
 
 TSQueryCapture :: struct {
-	node:  TSNode,
-	index: u32,
+  node:  TSNode,
+  index: u32,
 }
 
 TSQuantifier :: enum u32 {
-	Zero       = 0, // must match the array initialization value
-	ZeroOrOne  = 1,
-	ZeroOrMore = 2,
-	One        = 3,
-	OneOrMore  = 4,
+  Zero       = 0, // must match the array initialization value
+  ZeroOrOne  = 1,
+  ZeroOrMore = 2,
+  One        = 3,
+  OneOrMore  = 4,
 }
 
 TSQueryMatch :: struct {
-	id:            u32,
-	pattern_index: u16,
-	capture_count: u16,
-	captures:      ^TSQueryCapture,
+  id:            u32,
+  pattern_index: u16,
+  capture_count: u16,
+  captures:      ^TSQueryCapture,
 }
 
 TSQueryPredicateStepType :: enum u32 {
-	Done    = 0,
-	Capture = 1,
-	String  = 2,
+  Done    = 0,
+  Capture = 1,
+  String  = 2,
 }
 
 TSQueryPredicateStep :: struct {
-	type:     TSQueryPredicateStepType,
-	value_id: u32,
+  type:     TSQueryPredicateStepType,
+  value_id: u32,
 }
 
 TSQueryError :: enum u32 {
-	None      = 0,
-	Syntax    = 1,
-	NodeType  = 2,
-	Field     = 3,
-	Capture   = 4,
-	Structure = 5,
-	Language  = 6,
+  None      = 0,
+  Syntax    = 1,
+  NodeType  = 2,
+  Field     = 3,
+  Capture   = 4,
+  Structure = 5,
+  Language  = 6,
 }
 
 TSQueryCursorState :: struct {
-	payload:             rawptr,
-	current_byte_offset: u32,
+  payload:             rawptr,
+  current_byte_offset: u32,
 }
 
 TSQueryCursorOptions :: struct {
-	payload:           rawptr,
-	progress_callback: proc "c" (state: ^TSQueryCursorState) -> bool,
+  payload:           rawptr,
+  progress_callback: proc "c" (state: ^TSQueryCursorState) -> bool,
 }
 
 /**
@@ -178,29 +183,29 @@ TSQueryCursorOptions :: struct {
 * if it's in zerover.
 */
 TSLanguageMetadata :: struct {
-	major_version: u8,
-	minor_version: u8,
-	patch_version: u8,
+  major_version: u8,
+  minor_version: u8,
+  patch_version: u8,
 }
 
-@(default_calling_convention="c")
+@(default_calling_convention = "c")
 foreign lib {
-	/**
+  /**
 	* Create a new parser.
 	*/
-	ts_parser_new :: proc() -> ^TSParser ---
+  ts_parser_new :: proc() -> ^TSParser ---
 
-	/**
+  /**
 	* Delete the parser, freeing all of the memory that it used.
 	*/
-	ts_parser_delete :: proc(self: ^TSParser) ---
+  ts_parser_delete :: proc(self: ^TSParser) ---
 
-	/**
+  /**
 	* Get the parser's current language.
 	*/
-	ts_parser_language :: proc(self: ^TSParser) -> ^TSLanguage ---
+  ts_parser_language :: proc(self: ^TSParser) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Set the language that the parser should use for parsing.
 	*
 	* Returns a boolean indicating whether or not the language was successfully
@@ -210,9 +215,9 @@ foreign lib {
 	* and compare it to this library's [`TREE_SITTER_LANGUAGE_VERSION`] and
 	* [`TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION`] constants.
 	*/
-	ts_parser_set_language :: proc(self: ^TSParser, language: ^TSLanguage) -> bool ---
+  ts_parser_set_language :: proc(self: ^TSParser, language: ^TSLanguage) -> bool ---
 
-	/**
+  /**
 	* Set the ranges of text that the parser should include when parsing.
 	*
 	* By default, the parser will always include entire documents. This function
@@ -234,18 +239,18 @@ foreign lib {
 	* will not be assigned, and this function will return `false`. On success,
 	* this function returns `true`
 	*/
-	ts_parser_set_included_ranges :: proc(self: ^TSParser, ranges: ^TSRange, count: u32) -> bool ---
+  ts_parser_set_included_ranges :: proc(self: ^TSParser, ranges: ^TSRange, count: u32) -> bool ---
 
-	/**
+  /**
 	* Get the ranges of text that the parser will include when parsing.
 	*
 	* The returned pointer is owned by the parser. The caller should not free it
 	* or write to it. The length of the array will be written to the given
 	* `count` pointer.
 	*/
-	ts_parser_included_ranges :: proc(self: ^TSParser, count: ^u32) -> ^TSRange ---
+  ts_parser_included_ranges :: proc(self: ^TSParser, count: ^u32) -> ^TSRange ---
 
-	/**
+  /**
 	* Use the parser to parse some source code and create a syntax tree.
 	*
 	* If you are parsing this document for the first time, pass `NULL` for the
@@ -281,34 +286,34 @@ foreign lib {
 	* [`encoding`]: TSInput::encoding
 	* [`bytes_read`]: TSInput::read
 	*/
-	ts_parser_parse :: proc(self: ^TSParser, old_tree: ^TSTree, input: TSInput) -> ^TSTree ---
+  ts_parser_parse :: proc(self: ^TSParser, old_tree: ^TSTree, input: TSInput) -> ^TSTree ---
 
-	/**
+  /**
 	* Use the parser to parse some source code and create a syntax tree, with some options.
 	*
 	* See [`ts_parser_parse`] for more details.
 	*
 	* See [`TSParseOptions`] for more details on the options.
 	*/
-	ts_parser_parse_with_options :: proc(self: ^TSParser, old_tree: ^TSTree, input: TSInput, parse_options: TSParseOptions) -> ^TSTree ---
+  ts_parser_parse_with_options :: proc(self: ^TSParser, old_tree: ^TSTree, input: TSInput, parse_options: TSParseOptions) -> ^TSTree ---
 
-	/**
+  /**
 	* Use the parser to parse some source code stored in one contiguous buffer.
 	* The first two parameters are the same as in the [`ts_parser_parse`] function
 	* above. The second two parameters indicate the location of the buffer and its
 	* length in bytes.
 	*/
-	ts_parser_parse_string :: proc(self: ^TSParser, old_tree: ^TSTree, _string: cstring, length: u32) -> ^TSTree ---
+  ts_parser_parse_string :: proc(self: ^TSParser, old_tree: ^TSTree, _string: cstring, length: u32) -> ^TSTree ---
 
-	/**
+  /**
 	* Use the parser to parse some source code stored in one contiguous buffer with
 	* a given encoding. The first four parameters work the same as in the
 	* [`ts_parser_parse_string`] method above. The final parameter indicates whether
 	* the text is encoded as UTF8 or UTF16.
 	*/
-	ts_parser_parse_string_encoding :: proc(self: ^TSParser, old_tree: ^TSTree, _string: cstring, length: u32, encoding: TSInputEncoding) -> ^TSTree ---
+  ts_parser_parse_string_encoding :: proc(self: ^TSParser, old_tree: ^TSTree, _string: cstring, length: u32, encoding: TSInputEncoding) -> ^TSTree ---
 
-	/**
+  /**
 	* Instruct the parser to start the next parse from the beginning.
 	*
 	* If the parser previously failed because of the progress callback, then
@@ -317,76 +322,76 @@ foreign lib {
 	* and instead intend to use this parser to parse some other document, you must
 	* call [`ts_parser_reset`] first.
 	*/
-	ts_parser_reset :: proc(self: ^TSParser) ---
+  ts_parser_reset :: proc(self: ^TSParser) ---
 
-	/**
+  /**
 	* Set the logger that a parser should use during parsing.
 	*
 	* The parser does not take ownership over the logger payload. If a logger was
 	* previously assigned, the caller is responsible for releasing any memory
 	* owned by the previous logger.
 	*/
-	ts_parser_set_logger :: proc(self: ^TSParser, logger: TSLogger) ---
+  ts_parser_set_logger :: proc(self: ^TSParser, logger: TSLogger) ---
 
-	/**
+  /**
 	* Get the parser's current logger.
 	*/
-	ts_parser_logger :: proc(self: ^TSParser) -> TSLogger ---
+  ts_parser_logger :: proc(self: ^TSParser) -> TSLogger ---
 
-	/**
+  /**
 	* Set the file descriptor to which the parser should write debugging graphs
 	* during parsing. The graphs are formatted in the DOT language. You may want
 	* to pipe these graphs directly to a `dot(1)` process in order to generate
 	* SVG output. You can turn off this logging by passing a negative number.
 	*/
-	ts_parser_print_dot_graphs :: proc(self: ^TSParser, fd: i32) ---
+  ts_parser_print_dot_graphs :: proc(self: ^TSParser, fd: i32) ---
 
-	/**
+  /**
 	* Create a shallow copy of the syntax tree. This is very fast.
 	*
 	* You need to copy a syntax tree in order to use it on more than one thread at
 	* a time, as syntax trees are not thread safe.
 	*/
-	ts_tree_copy :: proc(self: ^TSTree) -> ^TSTree ---
+  ts_tree_copy :: proc(self: ^TSTree) -> ^TSTree ---
 
-	/**
+  /**
 	* Delete the syntax tree, freeing all of the memory that it used.
 	*/
-	ts_tree_delete :: proc(self: ^TSTree) ---
+  ts_tree_delete :: proc(self: ^TSTree) ---
 
-	/**
+  /**
 	* Get the root node of the syntax tree.
 	*/
-	ts_tree_root_node :: proc(self: ^TSTree) -> TSNode ---
+  ts_tree_root_node :: proc(self: ^TSTree) -> TSNode ---
 
-	/**
+  /**
 	* Get the root node of the syntax tree, but with its position
 	* shifted forward by the given offset.
 	*/
-	ts_tree_root_node_with_offset :: proc(self: ^TSTree, offset_bytes: u32, offset_extent: TSPoint) -> TSNode ---
+  ts_tree_root_node_with_offset :: proc(self: ^TSTree, offset_bytes: u32, offset_extent: TSPoint) -> TSNode ---
 
-	/**
+  /**
 	* Get the language that was used to parse the syntax tree.
 	*/
-	ts_tree_language :: proc(self: ^TSTree) -> ^TSLanguage ---
+  ts_tree_language :: proc(self: ^TSTree) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Get the array of included ranges that was used to parse the syntax tree.
 	*
 	* The returned pointer must be freed by the caller.
 	*/
-	ts_tree_included_ranges :: proc(self: ^TSTree, length: ^u32) -> ^TSRange ---
+  ts_tree_included_ranges :: proc(self: ^TSTree, length: ^u32) -> ^TSRange ---
 
-	/**
+  /**
 	* Edit the syntax tree to keep it in sync with source code that has been
 	* edited.
 	*
 	* You must describe the edit both in terms of byte offsets and in terms of
 	* (row, column) coordinates.
 	*/
-	ts_tree_edit :: proc(self: ^TSTree, edit: ^TSInputEdit) ---
+  ts_tree_edit :: proc(self: ^TSTree, edit: ^TSInputEdit) ---
 
-	/**
+  /**
 	* Compare an old edited syntax tree to a new syntax tree representing the same
 	* document, returning an array of ranges whose syntactic structure has changed.
 	*
@@ -407,226 +412,226 @@ foreign lib {
 	* for freeing it using `free`. The length of the array will be written to the
 	* given `length` pointer.
 	*/
-	ts_tree_get_changed_ranges :: proc(old_tree: ^TSTree, new_tree: ^TSTree, length: ^u32) -> ^TSRange ---
+  ts_tree_get_changed_ranges :: proc(old_tree: ^TSTree, new_tree: ^TSTree, length: ^u32) -> ^TSRange ---
 
-	/**
+  /**
 	* Write a DOT graph describing the syntax tree to the given file.
 	*/
-	ts_tree_print_dot_graph :: proc(self: ^TSTree, file_descriptor: i32) ---
+  ts_tree_print_dot_graph :: proc(self: ^TSTree, file_descriptor: i32) ---
 
-	/**
+  /**
 	* Get the node's type as a null-terminated string.
 	*/
-	ts_node_type :: proc(self: TSNode) -> cstring ---
+  ts_node_type :: proc(self: TSNode) -> cstring ---
 
-	/**
+  /**
 	* Get the node's type as a numerical id.
 	*/
-	ts_node_symbol :: proc(self: TSNode) -> TSSymbol ---
+  ts_node_symbol :: proc(self: TSNode) -> TSSymbol ---
 
-	/**
+  /**
 	* Get the node's language.
 	*/
-	ts_node_language :: proc(self: TSNode) -> ^TSLanguage ---
+  ts_node_language :: proc(self: TSNode) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Get the node's type as it appears in the grammar ignoring aliases as a
 	* null-terminated string.
 	*/
-	ts_node_grammar_type :: proc(self: TSNode) -> cstring ---
+  ts_node_grammar_type :: proc(self: TSNode) -> cstring ---
 
-	/**
+  /**
 	* Get the node's type as a numerical id as it appears in the grammar ignoring
 	* aliases. This should be used in [`ts_language_next_state`] instead of
 	* [`ts_node_symbol`].
 	*/
-	ts_node_grammar_symbol :: proc(self: TSNode) -> TSSymbol ---
+  ts_node_grammar_symbol :: proc(self: TSNode) -> TSSymbol ---
 
-	/**
+  /**
 	* Get the node's start byte.
 	*/
-	ts_node_start_byte :: proc(self: TSNode) -> u32 ---
+  ts_node_start_byte :: proc(self: TSNode) -> u32 ---
 
-	/**
+  /**
 	* Get the node's start position in terms of rows and columns.
 	*/
-	ts_node_start_point :: proc(self: TSNode) -> TSPoint ---
+  ts_node_start_point :: proc(self: TSNode) -> TSPoint ---
 
-	/**
+  /**
 	* Get the node's end byte.
 	*/
-	ts_node_end_byte :: proc(self: TSNode) -> u32 ---
+  ts_node_end_byte :: proc(self: TSNode) -> u32 ---
 
-	/**
+  /**
 	* Get the node's end position in terms of rows and columns.
 	*/
-	ts_node_end_point :: proc(self: TSNode) -> TSPoint ---
+  ts_node_end_point :: proc(self: TSNode) -> TSPoint ---
 
-	/**
+  /**
 	* Get an S-expression representing the node as a string.
 	*
 	* This string is allocated with `malloc` and the caller is responsible for
 	* freeing it using `free`.
 	*/
-	ts_node_string :: proc(self: TSNode) -> cstring ---
+  ts_node_string :: proc(self: TSNode) -> cstring ---
 
-	/**
+  /**
 	* Check if the node is null. Functions like [`ts_node_child`] and
 	* [`ts_node_next_sibling`] will return a null node to indicate that no such node
 	* was found.
 	*/
-	ts_node_is_null :: proc(self: TSNode) -> bool ---
+  ts_node_is_null :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if the node is *named*. Named nodes correspond to named rules in the
 	* grammar, whereas *anonymous* nodes correspond to string literals in the
 	* grammar.
 	*/
-	ts_node_is_named :: proc(self: TSNode) -> bool ---
+  ts_node_is_named :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if the node is *missing*. Missing nodes are inserted by the parser in
 	* order to recover from certain kinds of syntax errors.
 	*/
-	ts_node_is_missing :: proc(self: TSNode) -> bool ---
+  ts_node_is_missing :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if the node is *extra*. Extra nodes represent things like comments,
 	* which are not required the grammar, but can appear anywhere.
 	*/
-	ts_node_is_extra :: proc(self: TSNode) -> bool ---
+  ts_node_is_extra :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if a syntax node has been edited.
 	*/
-	ts_node_has_changes :: proc(self: TSNode) -> bool ---
+  ts_node_has_changes :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if the node is a syntax error or contains any syntax errors.
 	*/
-	ts_node_has_error :: proc(self: TSNode) -> bool ---
+  ts_node_has_error :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Check if the node is a syntax error.
 	*/
-	ts_node_is_error :: proc(self: TSNode) -> bool ---
+  ts_node_is_error :: proc(self: TSNode) -> bool ---
 
-	/**
+  /**
 	* Get this node's parse state.
 	*/
-	ts_node_parse_state :: proc(self: TSNode) -> TSStateId ---
+  ts_node_parse_state :: proc(self: TSNode) -> TSStateId ---
 
-	/**
+  /**
 	* Get the parse state after this node.
 	*/
-	ts_node_next_parse_state :: proc(self: TSNode) -> TSStateId ---
+  ts_node_next_parse_state :: proc(self: TSNode) -> TSStateId ---
 
-	/**
+  /**
 	* Get the node's immediate parent.
 	* Prefer [`ts_node_child_with_descendant`] for
 	* iterating over the node's ancestors.
 	*/
-	ts_node_parent :: proc(self: TSNode) -> TSNode ---
+  ts_node_parent :: proc(self: TSNode) -> TSNode ---
 
-	/**
+  /**
 	* Get the node that contains `descendant`.
 	*
 	* Note that this can return `descendant` itself.
 	*/
-	ts_node_child_with_descendant :: proc(self: TSNode, descendant: TSNode) -> TSNode ---
+  ts_node_child_with_descendant :: proc(self: TSNode, descendant: TSNode) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's child at the given index, where zero represents the first
 	* child.
 	*/
-	ts_node_child :: proc(self: TSNode, child_index: u32) -> TSNode ---
+  ts_node_child :: proc(self: TSNode, child_index: u32) -> TSNode ---
 
-	/**
+  /**
 	* Get the field name for node's child at the given index, where zero represents
 	* the first child. Returns NULL, if no field is found.
 	*/
-	ts_node_field_name_for_child :: proc(self: TSNode, child_index: u32) -> cstring ---
+  ts_node_field_name_for_child :: proc(self: TSNode, child_index: u32) -> cstring ---
 
-	/**
+  /**
 	* Get the field name for node's named child at the given index, where zero
 	* represents the first named child. Returns NULL, if no field is found.
 	*/
-	ts_node_field_name_for_named_child :: proc(self: TSNode, named_child_index: u32) -> cstring ---
+  ts_node_field_name_for_named_child :: proc(self: TSNode, named_child_index: u32) -> cstring ---
 
-	/**
+  /**
 	* Get the node's number of children.
 	*/
-	ts_node_child_count :: proc(self: TSNode) -> u32 ---
+  ts_node_child_count :: proc(self: TSNode) -> u32 ---
 
-	/**
+  /**
 	* Get the node's *named* child at the given index.
 	*
 	* See also [`ts_node_is_named`].
 	*/
-	ts_node_named_child :: proc(self: TSNode, child_index: u32) -> TSNode ---
+  ts_node_named_child :: proc(self: TSNode, child_index: u32) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's number of *named* children.
 	*
 	* See also [`ts_node_is_named`].
 	*/
-	ts_node_named_child_count :: proc(self: TSNode) -> u32 ---
+  ts_node_named_child_count :: proc(self: TSNode) -> u32 ---
 
-	/**
+  /**
 	* Get the node's child with the given field name.
 	*/
-	ts_node_child_by_field_name :: proc(self: TSNode, name: cstring, name_length: u32) -> TSNode ---
+  ts_node_child_by_field_name :: proc(self: TSNode, name: cstring, name_length: u32) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's child with the given numerical field id.
 	*
 	* You can convert a field name to an id using the
 	* [`ts_language_field_id_for_name`] function.
 	*/
-	ts_node_child_by_field_id :: proc(self: TSNode, field_id: TSFieldId) -> TSNode ---
+  ts_node_child_by_field_id :: proc(self: TSNode, field_id: TSFieldId) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's next / previous sibling.
 	*/
-	ts_node_next_sibling :: proc(self: TSNode) -> TSNode ---
-	ts_node_prev_sibling :: proc(self: TSNode) -> TSNode ---
+  ts_node_next_sibling :: proc(self: TSNode) -> TSNode ---
+  ts_node_prev_sibling :: proc(self: TSNode) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's next / previous *named* sibling.
 	*/
-	ts_node_next_named_sibling :: proc(self: TSNode) -> TSNode ---
-	ts_node_prev_named_sibling :: proc(self: TSNode) -> TSNode ---
+  ts_node_next_named_sibling :: proc(self: TSNode) -> TSNode ---
+  ts_node_prev_named_sibling :: proc(self: TSNode) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's first child that contains or starts after the given byte offset.
 	*/
-	ts_node_first_child_for_byte :: proc(self: TSNode, byte: u32) -> TSNode ---
+  ts_node_first_child_for_byte :: proc(self: TSNode, byte: u32) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's first named child that contains or starts after the given byte offset.
 	*/
-	ts_node_first_named_child_for_byte :: proc(self: TSNode, byte: u32) -> TSNode ---
+  ts_node_first_named_child_for_byte :: proc(self: TSNode, byte: u32) -> TSNode ---
 
-	/**
+  /**
 	* Get the node's number of descendants, including one for the node itself.
 	*/
-	ts_node_descendant_count :: proc(self: TSNode) -> u32 ---
+  ts_node_descendant_count :: proc(self: TSNode) -> u32 ---
 
-	/**
+  /**
 	* Get the smallest node within this node that spans the given range of bytes
 	* or (row, column) positions.
 	*/
-	ts_node_descendant_for_byte_range  :: proc(self: TSNode, start: u32, end: u32) -> TSNode ---
-	ts_node_descendant_for_point_range :: proc(self: TSNode, start: TSPoint, end: TSPoint) -> TSNode ---
+  ts_node_descendant_for_byte_range :: proc(self: TSNode, start: u32, end: u32) -> TSNode ---
+  ts_node_descendant_for_point_range :: proc(self: TSNode, start: TSPoint, end: TSPoint) -> TSNode ---
 
-	/**
+  /**
 	* Get the smallest named node within this node that spans the given range of
 	* bytes or (row, column) positions.
 	*/
-	ts_node_named_descendant_for_byte_range  :: proc(self: TSNode, start: u32, end: u32) -> TSNode ---
-	ts_node_named_descendant_for_point_range :: proc(self: TSNode, start: TSPoint, end: TSPoint) -> TSNode ---
+  ts_node_named_descendant_for_byte_range :: proc(self: TSNode, start: u32, end: u32) -> TSNode ---
+  ts_node_named_descendant_for_point_range :: proc(self: TSNode, start: TSPoint, end: TSPoint) -> TSNode ---
 
-	/**
+  /**
 	* Edit the node to keep it in-sync with source code that has been edited.
 	*
 	* This function is only rarely needed. When you edit a syntax tree with the
@@ -635,32 +640,32 @@ foreign lib {
 	* when you have a [`TSNode`] instance that you want to keep and continue to use
 	* after an edit.
 	*/
-	ts_node_edit :: proc(self: ^TSNode, edit: ^TSInputEdit) ---
+  ts_node_edit :: proc(self: ^TSNode, edit: ^TSInputEdit) ---
 
-	/**
+  /**
 	* Check if two nodes are identical.
 	*/
-	ts_node_eq :: proc(self: TSNode, other: TSNode) -> bool ---
+  ts_node_eq :: proc(self: TSNode, other: TSNode) -> bool ---
 
-	/**
+  /**
 	* Edit a point to keep it in-sync with source code that has been edited.
 	*
 	* This function updates a single point's byte offset and row/column position
 	* based on an edit operation. This is useful for editing points without
 	* requiring a tree or node instance.
 	*/
-	ts_point_edit :: proc(point: ^TSPoint, point_byte: ^u32, edit: ^TSInputEdit) ---
+  ts_point_edit :: proc(point: ^TSPoint, point_byte: ^u32, edit: ^TSInputEdit) ---
 
-	/**
+  /**
 	* Edit a range to keep it in-sync with source code that has been edited.
 	*
 	* This function updates a range's start and end positions based on an edit
 	* operation. This is useful for editing ranges without requiring a tree
 	* or node instance.
 	*/
-	ts_range_edit :: proc(range: ^TSRange, edit: ^TSInputEdit) ---
+  ts_range_edit :: proc(range: ^TSRange, edit: ^TSInputEdit) ---
 
-	/**
+  /**
 	* Create a new tree cursor starting from the given node.
 	*
 	* A tree cursor allows you to walk a syntax tree more efficiently than is
@@ -670,49 +675,49 @@ foreign lib {
 	* Note that the given node is considered the root of the cursor,
 	* and the cursor cannot walk outside this node.
 	*/
-	ts_tree_cursor_new :: proc(node: TSNode) -> TSTreeCursor ---
+  ts_tree_cursor_new :: proc(node: TSNode) -> TSTreeCursor ---
 
-	/**
+  /**
 	* Delete a tree cursor, freeing all of the memory that it used.
 	*/
-	ts_tree_cursor_delete :: proc(self: ^TSTreeCursor) ---
+  ts_tree_cursor_delete :: proc(self: ^TSTreeCursor) ---
 
-	/**
+  /**
 	* Re-initialize a tree cursor to start at the original node that the cursor was
 	* constructed with.
 	*/
-	ts_tree_cursor_reset :: proc(self: ^TSTreeCursor, node: TSNode) ---
+  ts_tree_cursor_reset :: proc(self: ^TSTreeCursor, node: TSNode) ---
 
-	/**
+  /**
 	* Re-initialize a tree cursor to the same position as another cursor.
 	*
 	* Unlike [`ts_tree_cursor_reset`], this will not lose parent information and
 	* allows reusing already created cursors.
 	*/
-	ts_tree_cursor_reset_to :: proc(dst: ^TSTreeCursor, src: ^TSTreeCursor) ---
+  ts_tree_cursor_reset_to :: proc(dst: ^TSTreeCursor, src: ^TSTreeCursor) ---
 
-	/**
+  /**
 	* Get the tree cursor's current node.
 	*/
-	ts_tree_cursor_current_node :: proc(self: ^TSTreeCursor) -> TSNode ---
+  ts_tree_cursor_current_node :: proc(self: ^TSTreeCursor) -> TSNode ---
 
-	/**
+  /**
 	* Get the field name of the tree cursor's current node.
 	*
 	* This returns `NULL` if the current node doesn't have a field.
 	* See also [`ts_node_child_by_field_name`].
 	*/
-	ts_tree_cursor_current_field_name :: proc(self: ^TSTreeCursor) -> cstring ---
+  ts_tree_cursor_current_field_name :: proc(self: ^TSTreeCursor) -> cstring ---
 
-	/**
+  /**
 	* Get the field id of the tree cursor's current node.
 	*
 	* This returns zero if the current node doesn't have a field.
 	* See also [`ts_node_child_by_field_id`], [`ts_language_field_id_for_name`].
 	*/
-	ts_tree_cursor_current_field_id :: proc(self: ^TSTreeCursor) -> TSFieldId ---
+  ts_tree_cursor_current_field_id :: proc(self: ^TSTreeCursor) -> TSFieldId ---
 
-	/**
+  /**
 	* Move the cursor to the parent of its current node.
 	*
 	* This returns `true` if the cursor successfully moved, and returns `false`
@@ -721,9 +726,9 @@ foreign lib {
 	* Note that the node the cursor was constructed with is considered the root
 	* of the cursor, and the cursor cannot walk outside this node.
 	*/
-	ts_tree_cursor_goto_parent :: proc(self: ^TSTreeCursor) -> bool ---
+  ts_tree_cursor_goto_parent :: proc(self: ^TSTreeCursor) -> bool ---
 
-	/**
+  /**
 	* Move the cursor to the next sibling of its current node.
 	*
 	* This returns `true` if the cursor successfully moved, and returns `false`
@@ -732,9 +737,9 @@ foreign lib {
 	* Note that the node the cursor was constructed with is considered the root
 	* of the cursor, and the cursor cannot walk outside this node.
 	*/
-	ts_tree_cursor_goto_next_sibling :: proc(self: ^TSTreeCursor) -> bool ---
+  ts_tree_cursor_goto_next_sibling :: proc(self: ^TSTreeCursor) -> bool ---
 
-	/**
+  /**
 	* Move the cursor to the previous sibling of its current node.
 	*
 	* This returns `true` if the cursor successfully moved, and returns `false` if
@@ -747,17 +752,17 @@ foreign lib {
 	* was constructed with is considered the root of the cursor, and the cursor cannot
 	* walk outside this node.
 	*/
-	ts_tree_cursor_goto_previous_sibling :: proc(self: ^TSTreeCursor) -> bool ---
+  ts_tree_cursor_goto_previous_sibling :: proc(self: ^TSTreeCursor) -> bool ---
 
-	/**
+  /**
 	* Move the cursor to the first child of its current node.
 	*
 	* This returns `true` if the cursor successfully moved, and returns `false`
 	* if there were no children.
 	*/
-	ts_tree_cursor_goto_first_child :: proc(self: ^TSTreeCursor) -> bool ---
+  ts_tree_cursor_goto_first_child :: proc(self: ^TSTreeCursor) -> bool ---
 
-	/**
+  /**
 	* Move the cursor to the last child of its current node.
 	*
 	* This returns `true` if the cursor successfully moved, and returns `false` if
@@ -767,39 +772,39 @@ foreign lib {
 	* because it needs to iterate through all the children to compute the child's
 	* position.
 	*/
-	ts_tree_cursor_goto_last_child :: proc(self: ^TSTreeCursor) -> bool ---
+  ts_tree_cursor_goto_last_child :: proc(self: ^TSTreeCursor) -> bool ---
 
-	/**
+  /**
 	* Move the cursor to the node that is the nth descendant of
 	* the original node that the cursor was constructed with, where
 	* zero represents the original node itself.
 	*/
-	ts_tree_cursor_goto_descendant :: proc(self: ^TSTreeCursor, goal_descendant_index: u32) ---
+  ts_tree_cursor_goto_descendant :: proc(self: ^TSTreeCursor, goal_descendant_index: u32) ---
 
-	/**
+  /**
 	* Get the index of the cursor's current node out of all of the
 	* descendants of the original node that the cursor was constructed with.
 	*/
-	ts_tree_cursor_current_descendant_index :: proc(self: ^TSTreeCursor) -> u32 ---
+  ts_tree_cursor_current_descendant_index :: proc(self: ^TSTreeCursor) -> u32 ---
 
-	/**
+  /**
 	* Get the depth of the cursor's current node relative to the original
 	* node that the cursor was constructed with.
 	*/
-	ts_tree_cursor_current_depth :: proc(self: ^TSTreeCursor) -> u32 ---
+  ts_tree_cursor_current_depth :: proc(self: ^TSTreeCursor) -> u32 ---
 
-	/**
+  /**
 	* Move the cursor to the first child of its current node that contains or starts after
 	* the given byte offset or point.
 	*
 	* This returns the index of the child node if one was found, and returns -1
 	* if no such child was found.
 	*/
-	ts_tree_cursor_goto_first_child_for_byte  :: proc(self: ^TSTreeCursor, goal_byte: u32) -> i64 ---
-	ts_tree_cursor_goto_first_child_for_point :: proc(self: ^TSTreeCursor, goal_point: TSPoint) -> i64 ---
-	ts_tree_cursor_copy                       :: proc(cursor: ^TSTreeCursor) -> TSTreeCursor ---
+  ts_tree_cursor_goto_first_child_for_byte :: proc(self: ^TSTreeCursor, goal_byte: u32) -> i64 ---
+  ts_tree_cursor_goto_first_child_for_point :: proc(self: ^TSTreeCursor, goal_point: TSPoint) -> i64 ---
+  ts_tree_cursor_copy :: proc(cursor: ^TSTreeCursor) -> TSTreeCursor ---
 
-	/**
+  /**
 	* Create a new query from a string containing one or more S-expression
 	* patterns. The query is associated with a particular language, and can
 	* only be run on syntax nodes parsed with that language.
@@ -810,37 +815,37 @@ foreign lib {
 	* 1. The byte offset of the error is written to the `error_offset` parameter.
 	* 2. The type of error is written to the `error_type` parameter.
 	*/
-	ts_query_new :: proc(language: ^TSLanguage, source: cstring, source_len: u32, error_offset: ^u32, error_type: ^TSQueryError) -> ^TSQuery ---
+  ts_query_new :: proc(language: ^TSLanguage, source: cstring, source_len: u32, error_offset: ^u32, error_type: ^TSQueryError) -> ^TSQuery ---
 
-	/**
+  /**
 	* Delete a query, freeing all of the memory that it used.
 	*/
-	ts_query_delete :: proc(self: ^TSQuery) ---
+  ts_query_delete :: proc(self: ^TSQuery) ---
 
-	/**
+  /**
 	* Get the number of patterns, captures, or string literals in the query.
 	*/
-	ts_query_pattern_count :: proc(self: ^TSQuery) -> u32 ---
-	ts_query_capture_count :: proc(self: ^TSQuery) -> u32 ---
-	ts_query_string_count  :: proc(self: ^TSQuery) -> u32 ---
+  ts_query_pattern_count :: proc(self: ^TSQuery) -> u32 ---
+  ts_query_capture_count :: proc(self: ^TSQuery) -> u32 ---
+  ts_query_string_count :: proc(self: ^TSQuery) -> u32 ---
 
-	/**
+  /**
 	* Get the byte offset where the given pattern starts in the query's source.
 	*
 	* This can be useful when combining queries by concatenating their source
 	* code strings.
 	*/
-	ts_query_start_byte_for_pattern :: proc(self: ^TSQuery, pattern_index: u32) -> u32 ---
+  ts_query_start_byte_for_pattern :: proc(self: ^TSQuery, pattern_index: u32) -> u32 ---
 
-	/**
+  /**
 	* Get the byte offset where the given pattern ends in the query's source.
 	*
 	* This can be useful when combining queries by concatenating their source
 	* code strings.
 	*/
-	ts_query_end_byte_for_pattern :: proc(self: ^TSQuery, pattern_index: u32) -> u32 ---
+  ts_query_end_byte_for_pattern :: proc(self: ^TSQuery, pattern_index: u32) -> u32 ---
 
-	/**
+  /**
 	* Get all of the predicates for the given pattern in the query.
 	*
 	* The predicates are represented as a single array of steps. There are three
@@ -856,14 +861,14 @@ foreign lib {
 	*    that represent the end of an individual predicate. If a pattern has two
 	*    predicates, then there will be two steps with this `type` in the array.
 	*/
-	ts_query_predicates_for_pattern :: proc(self: ^TSQuery, pattern_index: u32, step_count: ^u32) -> ^TSQueryPredicateStep ---
+  ts_query_predicates_for_pattern :: proc(self: ^TSQuery, pattern_index: u32, step_count: ^u32) -> ^TSQueryPredicateStep ---
 
-	/*
+  /*
 	* Check if the given pattern in the query has a single root node.
 	*/
-	ts_query_is_pattern_rooted :: proc(self: ^TSQuery, pattern_index: u32) -> bool ---
+  ts_query_is_pattern_rooted :: proc(self: ^TSQuery, pattern_index: u32) -> bool ---
 
-	/*
+  /*
 	* Check if the given pattern in the query is 'non local'.
 	*
 	* A non-local pattern has multiple root nodes and can match within a
@@ -871,46 +876,46 @@ foreign lib {
 	* patterns disable certain optimizations that would otherwise be possible
 	* when executing a query on a specific range of a syntax tree.
 	*/
-	ts_query_is_pattern_non_local :: proc(self: ^TSQuery, pattern_index: u32) -> bool ---
+  ts_query_is_pattern_non_local :: proc(self: ^TSQuery, pattern_index: u32) -> bool ---
 
-	/*
+  /*
 	* Check if a given pattern is guaranteed to match once a given step is reached.
 	* The step is specified by its byte offset in the query's source code.
 	*/
-	ts_query_is_pattern_guaranteed_at_step :: proc(self: ^TSQuery, byte_offset: u32) -> bool ---
+  ts_query_is_pattern_guaranteed_at_step :: proc(self: ^TSQuery, byte_offset: u32) -> bool ---
 
-	/**
+  /**
 	* Get the name and length of one of the query's captures, or one of the
 	* query's string literals. Each capture and string is associated with a
 	* numeric id based on the order that it appeared in the query's source.
 	*/
-	ts_query_capture_name_for_id :: proc(self: ^TSQuery, index: u32, length: ^u32) -> cstring ---
+  ts_query_capture_name_for_id :: proc(self: ^TSQuery, index: u32, length: ^u32) -> cstring ---
 
-	/**
+  /**
 	* Get the quantifier of the query's captures. Each capture is * associated
 	* with a numeric id based on the order that it appeared in the query's source.
 	*/
-	ts_query_capture_quantifier_for_id :: proc(self: ^TSQuery, pattern_index: u32, capture_index: u32) -> TSQuantifier ---
-	ts_query_string_value_for_id       :: proc(self: ^TSQuery, index: u32, length: ^u32) -> cstring ---
+  ts_query_capture_quantifier_for_id :: proc(self: ^TSQuery, pattern_index: u32, capture_index: u32) -> TSQuantifier ---
+  ts_query_string_value_for_id :: proc(self: ^TSQuery, index: u32, length: ^u32) -> cstring ---
 
-	/**
+  /**
 	* Disable a certain capture within a query.
 	*
 	* This prevents the capture from being returned in matches, and also avoids
 	* any resource usage associated with recording the capture. Currently, there
 	* is no way to undo this.
 	*/
-	ts_query_disable_capture :: proc(self: ^TSQuery, name: cstring, length: u32) ---
+  ts_query_disable_capture :: proc(self: ^TSQuery, name: cstring, length: u32) ---
 
-	/**
+  /**
 	* Disable a certain pattern within a query.
 	*
 	* This prevents the pattern from matching and removes most of the overhead
 	* associated with the pattern. Currently, there is no way to undo this.
 	*/
-	ts_query_disable_pattern :: proc(self: ^TSQuery, pattern_index: u32) ---
+  ts_query_disable_pattern :: proc(self: ^TSQuery, pattern_index: u32) ---
 
-	/**
+  /**
 	* Create a new cursor for executing a given query.
 	*
 	* The cursor stores the state that is needed to iteratively search
@@ -932,24 +937,24 @@ foreign lib {
 	*  You can then start executing another query on another node by calling
 	*  [`ts_query_cursor_exec`] again.
 	*/
-	ts_query_cursor_new :: proc() -> ^TSQueryCursor ---
+  ts_query_cursor_new :: proc() -> ^TSQueryCursor ---
 
-	/**
+  /**
 	* Delete a query cursor, freeing all of the memory that it used.
 	*/
-	ts_query_cursor_delete :: proc(self: ^TSQueryCursor) ---
+  ts_query_cursor_delete :: proc(self: ^TSQueryCursor) ---
 
-	/**
+  /**
 	* Start running a given query on a given node.
 	*/
-	ts_query_cursor_exec :: proc(self: ^TSQueryCursor, query: ^TSQuery, node: TSNode) ---
+  ts_query_cursor_exec :: proc(self: ^TSQueryCursor, query: ^TSQuery, node: TSNode) ---
 
-	/**
+  /**
 	* Start running a given query on a given node, with some options.
 	*/
-	ts_query_cursor_exec_with_options :: proc(self: ^TSQueryCursor, query: ^TSQuery, node: TSNode, query_options: ^TSQueryCursorOptions) ---
+  ts_query_cursor_exec_with_options :: proc(self: ^TSQueryCursor, query: ^TSQuery, node: TSNode, query_options: ^TSQueryCursorOptions) ---
 
-	/**
+  /**
 	* Manage the maximum number of in-progress matches allowed by this query
 	* cursor.
 	*
@@ -960,11 +965,11 @@ foreign lib {
 	* any number of pending matches, dynamically allocating new space for them as
 	* needed as the query is executed.
 	*/
-	ts_query_cursor_did_exceed_match_limit :: proc(self: ^TSQueryCursor) -> bool ---
-	ts_query_cursor_match_limit            :: proc(self: ^TSQueryCursor) -> u32 ---
-	ts_query_cursor_set_match_limit        :: proc(self: ^TSQueryCursor, limit: u32) ---
+  ts_query_cursor_did_exceed_match_limit :: proc(self: ^TSQueryCursor) -> bool ---
+  ts_query_cursor_match_limit :: proc(self: ^TSQueryCursor) -> u32 ---
+  ts_query_cursor_set_match_limit :: proc(self: ^TSQueryCursor, limit: u32) ---
 
-	/**
+  /**
 	* Set the range of bytes in which the query will be executed.
 	*
 	* The query cursor will return matches that intersect with the given point range.
@@ -979,9 +984,9 @@ foreign lib {
 	* This will return `false` if the start byte is greater than the end byte, otherwise
 	* it will return `true`.
 	*/
-	ts_query_cursor_set_byte_range :: proc(self: ^TSQueryCursor, start_byte: u32, end_byte: u32) -> bool ---
+  ts_query_cursor_set_byte_range :: proc(self: ^TSQueryCursor, start_byte: u32, end_byte: u32) -> bool ---
 
-	/**
+  /**
 	* Set the range of (row, column) positions in which the query will be executed.
 	*
 	* The query cursor will return matches that intersect with the given point range.
@@ -996,9 +1001,9 @@ foreign lib {
 	* This will return `false` if the start point is greater than the end point, otherwise
 	* it will return `true`.
 	*/
-	ts_query_cursor_set_point_range :: proc(self: ^TSQueryCursor, start_point: TSPoint, end_point: TSPoint) -> bool ---
+  ts_query_cursor_set_point_range :: proc(self: ^TSQueryCursor, start_point: TSPoint, end_point: TSPoint) -> bool ---
 
-	/**
+  /**
 	* Set the byte range within which all matches must be fully contained.
 	*
 	* Set the range of bytes in which matches will be searched for. In contrast to
@@ -1007,9 +1012,9 @@ foreign lib {
 	* can be used together, e.g. to search for any matches that intersect line 5000, as
 	* long as they are fully contained within lines 4500-5500
 	*/
-	ts_query_cursor_set_containing_byte_range :: proc(self: ^TSQueryCursor, start_byte: u32, end_byte: u32) -> bool ---
+  ts_query_cursor_set_containing_byte_range :: proc(self: ^TSQueryCursor, start_byte: u32, end_byte: u32) -> bool ---
 
-	/**
+  /**
 	* Set the point range within which all matches must be fully contained.
 	*
 	* Set the range of bytes in which matches will be searched for. In contrast to
@@ -1018,26 +1023,26 @@ foreign lib {
 	* can be used together, e.g. to search for any matches that intersect line 5000, as
 	* long as they are fully contained within lines 4500-5500
 	*/
-	ts_query_cursor_set_containing_point_range :: proc(self: ^TSQueryCursor, start_point: TSPoint, end_point: TSPoint) -> bool ---
+  ts_query_cursor_set_containing_point_range :: proc(self: ^TSQueryCursor, start_point: TSPoint, end_point: TSPoint) -> bool ---
 
-	/**
+  /**
 	* Advance to the next match of the currently running query.
 	*
 	* If there is a match, write it to `*match` and return `true`.
 	* Otherwise, return `false`.
 	*/
-	ts_query_cursor_next_match   :: proc(self: ^TSQueryCursor, match: ^TSQueryMatch) -> bool ---
-	ts_query_cursor_remove_match :: proc(self: ^TSQueryCursor, match_id: u32) ---
+  ts_query_cursor_next_match :: proc(self: ^TSQueryCursor, match: ^TSQueryMatch) -> bool ---
+  ts_query_cursor_remove_match :: proc(self: ^TSQueryCursor, match_id: u32) ---
 
-	/**
+  /**
 	* Advance to the next capture of the currently running query.
 	*
 	* If there is a capture, write its match to `*match` and its index within
 	* the match's capture list to `*capture_index`. Otherwise, return `false`.
 	*/
-	ts_query_cursor_next_capture :: proc(self: ^TSQueryCursor, match: ^TSQueryMatch, capture_index: ^u32) -> bool ---
+  ts_query_cursor_next_capture :: proc(self: ^TSQueryCursor, match: ^TSQueryMatch, capture_index: ^u32) -> bool ---
 
-	/**
+  /**
 	* Set the maximum start depth for a query cursor.
 	*
 	* This prevents cursors from exploring children nodes at a certain depth.
@@ -1051,105 +1056,105 @@ foreign lib {
 	*
 	* Set to `UINT32_MAX` to remove the maximum start depth.
 	*/
-	ts_query_cursor_set_max_start_depth :: proc(self: ^TSQueryCursor, max_start_depth: u32) ---
+  ts_query_cursor_set_max_start_depth :: proc(self: ^TSQueryCursor, max_start_depth: u32) ---
 
-	/**
+  /**
 	* Get another reference to the given language.
 	*/
-	ts_language_copy :: proc(self: ^TSLanguage) -> ^TSLanguage ---
+  ts_language_copy :: proc(self: ^TSLanguage) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Free any dynamically-allocated resources for this language, if
 	* this is the last reference.
 	*/
-	ts_language_delete :: proc(self: ^TSLanguage) ---
+  ts_language_delete :: proc(self: ^TSLanguage) ---
 
-	/**
+  /**
 	* Get the number of distinct node types in the language.
 	*/
-	ts_language_symbol_count :: proc(self: ^TSLanguage) -> u32 ---
+  ts_language_symbol_count :: proc(self: ^TSLanguage) -> u32 ---
 
-	/**
+  /**
 	* Get the number of valid states in this language.
 	*/
-	ts_language_state_count :: proc(self: ^TSLanguage) -> u32 ---
+  ts_language_state_count :: proc(self: ^TSLanguage) -> u32 ---
 
-	/**
+  /**
 	* Get the numerical id for the given node type string.
 	*/
-	ts_language_symbol_for_name :: proc(self: ^TSLanguage, _string: cstring, length: u32, is_named: bool) -> TSSymbol ---
+  ts_language_symbol_for_name :: proc(self: ^TSLanguage, _string: cstring, length: u32, is_named: bool) -> TSSymbol ---
 
-	/**
+  /**
 	* Get the number of distinct field names in the language.
 	*/
-	ts_language_field_count :: proc(self: ^TSLanguage) -> u32 ---
+  ts_language_field_count :: proc(self: ^TSLanguage) -> u32 ---
 
-	/**
+  /**
 	* Get the field name string for the given numerical id.
 	*/
-	ts_language_field_name_for_id :: proc(self: ^TSLanguage, id: TSFieldId) -> cstring ---
+  ts_language_field_name_for_id :: proc(self: ^TSLanguage, id: TSFieldId) -> cstring ---
 
-	/**
+  /**
 	* Get the numerical id for the given field name string.
 	*/
-	ts_language_field_id_for_name :: proc(self: ^TSLanguage, name: cstring, name_length: u32) -> TSFieldId ---
+  ts_language_field_id_for_name :: proc(self: ^TSLanguage, name: cstring, name_length: u32) -> TSFieldId ---
 
-	/**
+  /**
 	* Get a list of all supertype symbols for the language.
 	*/
-	ts_language_supertypes :: proc(self: ^TSLanguage, length: ^u32) -> ^TSSymbol ---
+  ts_language_supertypes :: proc(self: ^TSLanguage, length: ^u32) -> ^TSSymbol ---
 
-	/**
+  /**
 	* Get a list of all subtype symbol ids for a given supertype symbol.
 	*
 	* See [`ts_language_supertypes`] for fetching all supertype symbols.
 	*/
-	ts_language_subtypes :: proc(self: ^TSLanguage, supertype: TSSymbol, length: ^u32) -> ^TSSymbol ---
+  ts_language_subtypes :: proc(self: ^TSLanguage, supertype: TSSymbol, length: ^u32) -> ^TSSymbol ---
 
-	/**
+  /**
 	* Get a node type string for the given numerical id.
 	*/
-	ts_language_symbol_name :: proc(self: ^TSLanguage, symbol: TSSymbol) -> cstring ---
+  ts_language_symbol_name :: proc(self: ^TSLanguage, symbol: TSSymbol) -> cstring ---
 
-	/**
+  /**
 	* Check whether the given node type id belongs to named nodes, anonymous nodes,
 	* or a hidden nodes.
 	*
 	* See also [`ts_node_is_named`]. Hidden nodes are never returned from the API.
 	*/
-	ts_language_symbol_type :: proc(self: ^TSLanguage, symbol: TSSymbol) -> TSSymbolType ---
+  ts_language_symbol_type :: proc(self: ^TSLanguage, symbol: TSSymbol) -> TSSymbolType ---
 
-	/**
+  /**
 	* Get the ABI version number for this language. This version number is used
 	* to ensure that languages were generated by a compatible version of
 	* Tree-sitter.
 	*
 	* See also [`ts_parser_set_language`].
 	*/
-	ts_language_abi_version :: proc(self: ^TSLanguage) -> u32 ---
+  ts_language_abi_version :: proc(self: ^TSLanguage) -> u32 ---
 
-	/**
+  /**
 	* Get the metadata for this language. This information is generated by the
 	* CLI, and relies on the language author providing the correct metadata in
 	* the language's `tree-sitter.json` file.
 	*
 	* See also [`TSMetadata`].
 	*/
-	ts_language_metadata :: proc(self: ^TSLanguage) -> ^TSLanguageMetadata ---
+  ts_language_metadata :: proc(self: ^TSLanguage) -> ^TSLanguageMetadata ---
 
-	/**
+  /**
 	* Get the next parse state. Combine this with lookahead iterators to generate
 	* completion suggestions or valid symbols in error nodes. Use
 	* [`ts_node_grammar_symbol`] for valid symbols.
 	*/
-	ts_language_next_state :: proc(self: ^TSLanguage, state: TSStateId, symbol: TSSymbol) -> TSStateId ---
+  ts_language_next_state :: proc(self: ^TSLanguage, state: TSStateId, symbol: TSSymbol) -> TSStateId ---
 
-	/**
+  /**
 	* Get the name of this language. This returns `NULL` in older parsers.
 	*/
-	ts_language_name :: proc(self: ^TSLanguage) -> cstring ---
+  ts_language_name :: proc(self: ^TSLanguage) -> cstring ---
 
-	/**
+  /**
 	* Create a new lookahead iterator for the given language and parse state.
 	*
 	* This returns `NULL` if state is invalid for the language.
@@ -1164,51 +1169,51 @@ foreign lib {
 	* iterator on its first leaf node state. For `MISSING` nodes, a lookahead
 	* iterator created on the previous non-extra leaf node may be appropriate.
 	*/
-	ts_lookahead_iterator_new :: proc(self: ^TSLanguage, state: TSStateId) -> ^TSLookaheadIterator ---
+  ts_lookahead_iterator_new :: proc(self: ^TSLanguage, state: TSStateId) -> ^TSLookaheadIterator ---
 
-	/**
+  /**
 	* Delete a lookahead iterator freeing all the memory used.
 	*/
-	ts_lookahead_iterator_delete :: proc(self: ^TSLookaheadIterator) ---
+  ts_lookahead_iterator_delete :: proc(self: ^TSLookaheadIterator) ---
 
-	/**
+  /**
 	* Reset the lookahead iterator to another state.
 	*
 	* This returns `true` if the iterator was reset to the given state and `false`
 	* otherwise.
 	*/
-	ts_lookahead_iterator_reset_state :: proc(self: ^TSLookaheadIterator, state: TSStateId) -> bool ---
+  ts_lookahead_iterator_reset_state :: proc(self: ^TSLookaheadIterator, state: TSStateId) -> bool ---
 
-	/**
+  /**
 	* Reset the lookahead iterator.
 	*
 	* This returns `true` if the language was set successfully and `false`
 	* otherwise.
 	*/
-	ts_lookahead_iterator_reset :: proc(self: ^TSLookaheadIterator, language: ^TSLanguage, state: TSStateId) -> bool ---
+  ts_lookahead_iterator_reset :: proc(self: ^TSLookaheadIterator, language: ^TSLanguage, state: TSStateId) -> bool ---
 
-	/**
+  /**
 	* Get the current language of the lookahead iterator.
 	*/
-	ts_lookahead_iterator_language :: proc(self: ^TSLookaheadIterator) -> ^TSLanguage ---
+  ts_lookahead_iterator_language :: proc(self: ^TSLookaheadIterator) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Advance the lookahead iterator to the next symbol.
 	*
 	* This returns `true` if there is a new symbol and `false` otherwise.
 	*/
-	ts_lookahead_iterator_next :: proc(self: ^TSLookaheadIterator) -> bool ---
+  ts_lookahead_iterator_next :: proc(self: ^TSLookaheadIterator) -> bool ---
 
-	/**
+  /**
 	* Get the current symbol of the lookahead iterator;
 	*/
-	ts_lookahead_iterator_current_symbol :: proc(self: ^TSLookaheadIterator) -> TSSymbol ---
+  ts_lookahead_iterator_current_symbol :: proc(self: ^TSLookaheadIterator) -> TSSymbol ---
 
-	/**
+  /**
 	* Get the current symbol type of the lookahead iterator as a null terminated
 	* string.
 	*/
-	ts_lookahead_iterator_current_symbol_name :: proc(self: ^TSLookaheadIterator) -> cstring ---
+  ts_lookahead_iterator_current_symbol_name :: proc(self: ^TSLookaheadIterator) -> cstring ---
 }
 
 wasm_engine_t :: struct {}
@@ -1217,66 +1222,66 @@ wasm_engine_t :: struct {}
 /* Section - WebAssembly Integration */
 /************************************/
 TSWasmEngine :: wasm_engine_t
-TSWasmStore  :: struct {}
+TSWasmStore :: struct {}
 
 TSWasmErrorKind :: enum u32 {
-	None        = 0,
-	Parse       = 1,
-	Compile     = 2,
-	Instantiate = 3,
-	Allocate    = 4,
+  None        = 0,
+  Parse       = 1,
+  Compile     = 2,
+  Instantiate = 3,
+  Allocate    = 4,
 }
 
 TSWasmError :: struct {
-	kind:    TSWasmErrorKind,
-	message: cstring,
+  kind:    TSWasmErrorKind,
+  message: cstring,
 }
 
-@(default_calling_convention="c")
+@(default_calling_convention = "c")
 foreign lib {
-	/**
+  /**
 	* Create a Wasm store.
 	*/
-	ts_wasm_store_new :: proc(engine: ^TSWasmEngine, error: ^TSWasmError) -> ^TSWasmStore ---
+  ts_wasm_store_new :: proc(engine: ^TSWasmEngine, error: ^TSWasmError) -> ^TSWasmStore ---
 
-	/**
+  /**
 	* Free the memory associated with the given Wasm store.
 	*/
-	ts_wasm_store_delete :: proc(^TSWasmStore) ---
+  ts_wasm_store_delete :: proc(_: ^TSWasmStore) ---
 
-	/**
+  /**
 	* Create a language from a buffer of Wasm. The resulting language behaves
 	* like any other Tree-sitter language, except that in order to use it with
 	* a parser, that parser must have a Wasm store. Note that the language
 	* can be used with any Wasm store, it doesn't need to be the same store that
 	* was used to originally load it.
 	*/
-	ts_wasm_store_load_language :: proc(_: ^TSWasmStore, name: cstring, wasm: cstring, wasm_len: u32, error: ^TSWasmError) -> ^TSLanguage ---
+  ts_wasm_store_load_language :: proc(_: ^TSWasmStore, name: cstring, wasm: cstring, wasm_len: u32, error: ^TSWasmError) -> ^TSLanguage ---
 
-	/**
+  /**
 	* Get the number of languages instantiated in the given Wasm store.
 	*/
-	ts_wasm_store_language_count :: proc(^TSWasmStore) -> i32 ---
+  ts_wasm_store_language_count :: proc(_: ^TSWasmStore) -> i32 ---
 
-	/**
+  /**
 	* Check if the language came from a Wasm module. If so, then in order to use
 	* this language with a Parser, that parser must have a Wasm store assigned.
 	*/
-	ts_language_is_wasm :: proc(^TSLanguage) -> bool ---
+  ts_language_is_wasm :: proc(_: ^TSLanguage) -> bool ---
 
-	/**
+  /**
 	* Assign the given Wasm store to the parser. A parser must have a Wasm store
 	* in order to use Wasm languages.
 	*/
-	ts_parser_set_wasm_store :: proc(^TSParser, ^TSWasmStore) ---
+  ts_parser_set_wasm_store :: proc(_: ^TSParser, _: ^TSWasmStore) ---
 
-	/**
+  /**
 	* Remove the parser's current Wasm store and return it. This returns NULL if
 	* the parser doesn't have a Wasm store.
 	*/
-	ts_parser_take_wasm_store :: proc(^TSParser) -> ^TSWasmStore ---
+  ts_parser_take_wasm_store :: proc(_: ^TSParser) -> ^TSWasmStore ---
 
-	/**
+  /**
 	* Set the allocation functions used by the library.
 	*
 	* By default, Tree-sitter uses the standard libc allocation functions,
@@ -1292,6 +1297,5 @@ foreign lib {
 	*  2. The new allocator shares its state with the old one, so it is capable
 	*     of freeing memory that was allocated by the old allocator.
 	*/
-	ts_set_allocator :: proc(new_malloc: proc "c" () -> rawptr, new_calloc: proc "c" () -> rawptr, new_realloc: proc "c" (_: rawptr, size_t: i32) -> rawptr, new_free: proc "c" (rawptr)) ---
+  ts_set_allocator :: proc(new_malloc: proc "c" () -> rawptr, new_calloc: proc "c" () -> rawptr, new_realloc: proc "c" (_: rawptr, size_t: i32) -> rawptr, new_free: proc "c" (_: rawptr)) ---
 }
-
