@@ -333,5 +333,4 @@ calc_block_rect :: proc(x, y: int) -> rl.Rectangle {
     f32(w),
     BLOCK_HEIGHT,
   }
-
 }
